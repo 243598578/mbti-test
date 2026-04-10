@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 测试</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--card:#13131a;--border:#22222f;
+  --text:#e8e8f0;--text-dim:#6b6b80;
+  --e:#ff6b9d;--i:#a78bfa;--s:#34d399;--n:#fb923c;
+  --t:#60a5fa;--f:#f472b6;--j:#fbbf24;--p:#818cf8;
+}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;background-image:radial-gradient(ellipse 80% 50% at 50% -5%,rgba(176,106,255,0.13) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 85% 105%,rgba(0,212,255,0.07) 0%,transparent 50%)}
+.container{max-width:620px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
+.header{text-align:center;padding:48px 0 28px;margin-bottom:28px}
+.header-title{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1.1;background:linear-gradient(135deg,#ff4fa0 0%,#b06aff 50%,#00d4ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.header-sub{font-size:12px;color:var(--text-dim);font-weight:300;letter-spacing:3px}
+.dims{display:flex;justify-content:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.dim-pill{font-size:10px;font-weight:700;letter-spacing:1.5px;padding:5px 14px;border-radius:20px;border:1px solid;opacity:0.3;transition:all 0.3s ease;cursor:default}
+.dim-pill.active{opacity:1}.dim-pill.done{opacity:0.65}
+.dim-ei{border-color:var(--e);color:var(--e);background:rgba(255,107,157,0.07)}
+.dim-sn{border-color:var(--s);color:var(--s);background:rgba(52,211,153,0.07)}
+.dim-tf{border-color:var(--t);color:var(--t);background:rgba(96,165,250,0.07)}
+.dim-jp{border-color:var(--j);color:var(--j);background:rgba(251,191,36,0.07)}
+.prog-wrap{margin-bottom:36px}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#ff4fa0,#b06aff,#00d4ff);transition:width 0.45s cubic-bezier(0.4,0,0.2,1);width:0%}
+.prog-label{text-align:center;font-size:11px;color:var(--text-dim);letter-spacing:1px}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;margin-bottom:14px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(176,106,255,0.4),transparent)}
+.q-num{font-size:11px;font-weight:500;letter-spacing:2.5px;color:var(--text-dim);margin-bottom:14px;text-transform:uppercase}
+.q-text{font-size:19px;font-weight:500;line-height:1.65;color:var(--text)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.opt{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;transition:all 0.2s ease;text-align:left;position:relative;overflow:hidden}
+.opt::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:0;transition:opacity 0.2s ease;pointer-events:none}
+.opt:nth-child(1)::after{background:linear-gradient(135deg,rgba(255,107,157,0.1),rgba(176,106,255,0.06))}
+.opt:nth-child(2)::after{background:linear-gradient(135deg,rgba(167,139,250,0.1),rgba(96,165,250,0.06))}
+.opt:nth-child(3)::after{background:linear-gradient(135deg,rgba(52,211,153,0.1),rgba(96,165,250,0.06))}
+.opt:nth-child(4)::after{background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(251,191,36,0.04))}
+.opt:hover{border-color:rgba(176,106,255,0.4);transform:translateY(-2px)}
+.opt:hover::after{opacity:1}
+.opt.sel{border-color:rgba(176,106,255,0.6);background:rgba(176,106,255,0.05)}
+.opt.sel::after{opacity:1}
+.opt-letter{font-size:9px;font-weight:700;letter-spacing:1.5px;margin-bottom:7px;opacity:0.45}
+.opt-text{font-size:14px;font-weight:400;line-height:1.55;color:var(--text)}
+.nav-row{display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:11px 24px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:all 0.2s ease}
+.btn:hover:not(:disabled){border-color:rgba(176,106,255,0.5);background:rgba(176,106,255,0.08);transform:translateY(-1px)}
+.btn:disabled{opacity:0.28;cursor:not-allowed;transform:none!important}
+.btn-pri{background:linear-gradient(135deg,rgba(176,106,255,0.22),rgba(0,212,255,0.18));border-color:rgba(176,106,255,0.45)}
+.res{display:none;text-align:center;padding-top:10px}
+.res.show{display:block}
+.res-lbl{font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-bottom:14px;text-transform:uppercase}
+.res-mbti{font-size:80px;font-weight:900;letter-spacing:10px;line-height:1;margin-bottom:6px;background:linear-gradient(135deg,var(--e),var(--s),var(--t),var(--j));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:mbtiReveal 0.7s cubic-bezier(0.4,0,0.2,1) both}
+@keyframes mbtiReveal{from{opacity:0;transform:scale(0.8) translateY(14px);letter-spacing:40px}to{opacity:1;transform:scale(1) translateY(0);letter-spacing:10px}}
+.res-sub{font-size:17px;color:var(--text-dim);margin-bottom:36px;font-weight:300}
+.res-dims{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.dim-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:left}
+.dim-hdr{font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:9px;text-transform:uppercase}
+.dim-bg{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:7px}
+.dim-fill{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(0.4,0,0.2,1)}
+.dim-fi{background:linear-gradient(90deg,var(--e),var(--i))}
+.dim-fn{background:linear-gradient(90deg,var(--s),var(--n))}
+.dim-ft{background:linear-gradient(90deg,var(--t),var(--f))}
+.dim-fj{background:linear-gradient(90deg,var(--j),var(--p))}
+.dim-tags{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:1px}
+.lft{color:var(--e)}.rgt{color:var(--i)}
+.dim-sn .lft{color:var(--s)}.dim-sn .rgt{color:var(--n)}
+.dim-tf .lft{color:var(--t)}.dim-tf .rgt{color:var(--f)}
+.dim-jp .lft{color:var(--j)}.dim-jp .rgt{color:var(--p)}
+.res-desc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;text-align:left;margin-bottom:16px}
+.res-desc h3{font-size:15px;font-weight:700;margin-bottom:10px;background:linear-gradient(135deg,#ff4fa0,#b06aff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.res-desc p{font-size:14px;line-height:1.85;color:var(--text-dim);font-weight:300}
+.res-section-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase}
+.res-section-content{font-size:13.5px;line-height:1.8;color:var(--text-dim);font-weight:300}
+.res-tag{display:inline-block;padding:4px 12px;background:rgba(176,106,255,0.1);border:1px solid rgba(176,106,255,0.3);border-radius:20px;font-size:11px;font-weight:500;color:var(--text);margin:3px}
+.res-tags-wrap{margin-top:12px}
+.btn-res{padding:13px 36px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:all 0.2s ease;margin-top:8px}
+.btn-res:hover{border-color:rgba(176,106,255,0.5);background:rgba(176,106,255,0.08);transform:translateY(-1px)}
+.start{text-align:center;padding:36px 0}
+.start .ico{font-size:70px;margin-bottom:22px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.start h2{font-size:26px;font-weight:700;margin-bottom:13px;background:linear-gradient(135deg,#ff4fa0,#b06aff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.start p{font-size:14px;color:var(--text-dim);line-height:1.85;margin-bottom:34px;font-weight:300}
+.start-btn{padding:14px 52px;border-radius:14px;border:none;background:linear-gradient(135deg,#ff4fa0,#b06aff);color:#fff;font-size:15px;font-weight:700;font-family:'Noto Sans SC',sans-serif;cursor:pointer;letter-spacing:2px;transition:all 0.3s ease;box-shadow:0 4px 28px rgba(176,106,255,0.35)}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(176,106,255,0.55)}
+.page{display:none}.page.on{display:block}
+@media(max-width:520px){.header-title{font-size:32px}.q-text{font-size:16px}.opts{grid-template-columns:1fr}.res-mbti{font-size:58px;letter-spacing:6px}.res-dims{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 class="header-title">MBTI 测试</h1>
+    <p class="header-sub">仅供娱乐 · 请勿当真</p>
+  </div>
+  <div class="dims">
+    <span class="dim-pill dim-ei" id="d-ei">精力方向 E · I</span>
+    <span class="dim-pill dim-sn" id="d-sn">感知方式 S · N</span>
+    <span class="dim-pill dim-tf" id="d-tf">判断方式 T · F</span>
+    <span class="dim-pill dim-jp" id="d-jp">生活态度 J · P</span>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="pFill"></div></div>
+    <div class="prog-label" id="pLbl">0 / 16 题</div>
+  </div>
+  <div class="page on" id="startPage">
+    <div class="start">
+      <div class="ico">🧪</div>
+      <h2>你的人格类型是什么？</h2>
+      <p>40道题随机抽16道 · 4大维度 · 即时出结果<br>每次测试题目顺序不同，结果仅供参考</p>
+      <button class="start-btn" onclick="startTest()">开始测试 →</button>
+    </div>
+  </div>
+  <div class="page" id="qPage">
+    <div class="q-card">
+      <div class="q-num" id="qNum">问题 1 / 16</div>
+      <div class="q-text" id="qTxt"></div>
+    </div>
+    <div class="opts" id="optsCtn"></div>
+    <div class="nav-row">
+      <button class="btn" id="prevBtn" onclick="prevQ()" disabled>← 上一题</button>
+      <button class="btn btn-pri" id="nextBtn" onclick="nextQ()" disabled>下一题 →</button>
+    </div>
+  </div>
+  <div class="page res" id="resPage">
+    <div class="res-lbl">你的 MBTI 人格类型是</div>
+    <div class="res-mbti" id="rMbti"></div>
+    <div class="res-sub" id="rSub"></div>
+    <div class="res-dims">
+      <div class="dim-box">
+        <div class="dim-hdr">精力方向</div>
+        <div class="dim-bg"><div class="dim-fill dim-fi" id="b-ei"></div></div>
+        <div class="dim-tags"><span class="lft">E</span><span class="rgt">I</span></div>
+      </div>
+      <div class="dim-box">
+        <div class="dim-hdr">感知方式</div>
+        <div class="dim-bg"><div class="dim-fill dim-fn" id="b-sn"></div></div>
+        <div class="dim-tags"><span class="lft">S</span><span class="rgt">N</span></div>
+      </div>
+      <div class="dim-box">
+        <div class="dim-hdr">判断方式</div>
+        <div class="dim-bg"><div class="dim-fill dim-ft" id="b-tf"></div></div>
+        <div class="dim-tags"><span class="lft">T</span><span class="rgt">F</span></div>
+      </div>
+      <div class="dim-box">
+        <div class="dim-hdr">生活态度</div>
+        <div class="dim-bg"><div class="dim-fill dim-fj" id="b-jp"></div></div>
+        <div class="dim-tags"><span class="lft">J</span><span class="rgt">P</span></div>
+      </div>
+    </div>
+    <div class="res-desc">
+      <h3 id="rName"></h3>
+      <p id="rDesc"></p>
+    </div>
+    <div class="res-desc">
+      <div class="res-section-title">💪 性格优势</div>
+      <div class="res-section-content" id="rStrengths"></div>
+      <div class="res-tags-wrap" id="rStrengthTags"></div>
+    </div>
+    <div class="res-desc">
+      <div class="res-section-title">🤝 相处模式</div>
+      <div class="res-section-content" id="rRelationships"></div>
+    </div>
+    <div class="res-desc">
+      <div class="res-section-title">💼 职业倾向</div>
+      <div class="res-section-content" id="rCareer"></div>
+      <div class="res-tags-wrap" id="rCareerTags"></div>
+    </div>
+    <div class="res-desc">
+      <div class="res-section-title">⚠️ 潜在盲点</div>
+      <div class="res-section-content" id="rWeakness"></div>
+    </div>
+    <div class="res-desc">
+      <div class="res-section-title">🌱 成长建议</div>
+      <div class="res-section-content" id="rGrowth"></div>
+    </div>
+    <button class="btn-res" onclick="restart()">🔄 重新测试</button>
+  </div>
+</div>
+
+<script>
+var ALL_QUESTIONS=[
+  {"q":"社交聚会中，你通常的状态是？","opts":["主动和陌生人搭话，是全场焦点","和熟悉的人扎堆，安静待在一旁","选择性社交，不会刻意表现","视情况而定，人多就低调"],"dim":"EI","val":[1,-1,0,0]},
+  {"q":"独处对你来说意味着什么？","opts":["充电的必要方式，享受安静","偶尔可以接受，但别太久","有点无聊，总想找点事做","看心情决定"],"dim":"EI","val":[-1,-0.5,1,0]},
+  {"q":"在公开发言或演讲时，你通常？","opts":["享受舞台，愈发自如","紧张但能完成","尽量推脱或准备到最后一刻","紧张到声音发抖"],"dim":"EI","val":[1,0.5,-0.5,-1]},
+  {"q":"当你遇到问题时，你更倾向于？","opts":["找人多聊聊，理清思路","自己安静思考后再说","先动手试，行动中找答案","看看别人怎么做的"],"dim":"EI","val":[1,-0.5,0,0]},
+  {"q":"周末你更喜欢？","opts":["约朋友出去玩，聚餐轰趴","在家看书、追剧、放松","一个人去咖啡馆或户外走走","做兼职或学习充电"],"dim":"EI","val":[1,-1,0,0]},
+  {"q":"和新认识的人初次见面，你？","opts":["热情友好，主动打开话题","礼貌微笑，等对方先开口","观察一段时间再说","有点紧张，不知道该说什么"],"dim":"EI","val":[1,0,-0.5,-1]},
+  {"q":"你的朋友圈更新频率？","opts":["经常发，分享生活点滴","偶尔发，有特别的事才发","只看不发，或很少发","从不发朋友圈"],"dim":"EI","val":[1,0,-1,-1]},
+  {"q":"在会议上，你更愿意？","opts":["积极发言，提出想法","认真听，偶尔补充","等别人说完了再发表意见","尽量不说话，做笔记就好"],"dim":"EI","val":[1,0.5,-0.5,-1]},
+  {"q":"你喜欢什么样的学习方式？","opts":["小组讨论，互动学习","独自看书或看视频","边做边学，实践出真知","听老师讲解，系统化学习"],"dim":"EI","val":[1,-0.5,0,0]},
+  {"q":"你喜欢什么样的工作氛围？","opts":["开放式，大家随时交流","安静独立，各干各的","有事说事，没事各自忙","有个小团队就好"],"dim":"EI","val":[1,-1,0,0]},
+  {"q":"你看小说或电影时，更关注？","opts":["沉浸在情节和画面感里","更关注情节逻辑是否合理","边看边思考作者想表达什么","快速看过，只看关键情节"],"dim":"SN","val":[-1,1,0,1]},
+  {"q":"描述问题时，你更注重？","opts":["具体的细节和数据","抽象的概念和可能性","两者结合，讲清也讲透","看情况，看对方需要什么"],"dim":"SN","val":[1,-1,0,0]},
+  {"q":"制定计划时，你更倾向于？","opts":["列出具体步骤，逐一执行","有个大概方向，边走边调整","想很多种可能性，留有余地","根据经验快速决定"],"dim":"SN","val":[1,0,-1,0]},
+  {"q":"你更关注？","opts":["眼前的实际问题和解决方案","未来的可能性和长远发展","现在和未来都要兼顾","过去积累的经验和教训"],"dim":"SN","val":[1,-1,0,0]},
+  {"q":"当你听到一个新想法时，第一反应是？","opts":["这在实际中能实现吗？","这个想法好有创意，好酷！","先听听对方的完整思路","想想它和现有想法的关系"],"dim":"SN","val":[1,-1,0,0]},
+  {"q":"你更擅长记住？","opts":["具体的细节、数字、事实","整体印象和感觉","两者都能记住不少","很难刻意记忆，靠理解"],"dim":"SN","val":[1,-1,0,0]},
+  {"q":"读图时，你更关注？","opts":["画面里具体的人物和场景","画面背后的象征意义","色彩、构图等美学元素","图片和文字的配合关系"],"dim":"SN","val":[1,-0.5,0,0]},
+  {"q":"你喜欢的老师授课风格是？","opts":["讲案例、讲操作、讲实战","讲原理、讲本质、讲规律","有故事、有情感、有启发","逻辑清晰、有条理就好"],"dim":"SN","val":[1,0,-0.5,0]},
+  {"q":"一切皆有可能，你的感受是？","opts":["认可，世界的可能性是无限的","有点虚，还是要看实际","很浪漫，但也要落地","这句话本身就有问题"],"dim":"SN","val":[-1,1,0,1]},
+  {"q":"处理问题时，你习惯？","opts":["用已有的经验和方法解决","尝试新思路，不走寻常路","两者结合，哪个有效用哪个","先理解问题本质再决定"],"dim":"SN","val":[1,-1,0,0]},
+  {"q":"做重要决策时，你更依赖？","opts":["逻辑和数据，理性分析","内心的感受和他人意见","权衡利弊后再决定","相信自己的直觉"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"当朋友向你诉苦时，你通常？","opts":["分析问题，给出解决方案","陪伴和共情，说我懂你","说些开心的事转移注意力","给点时间，自己消化就好"],"dim":"TF","val":[0.5,-1,0,0]},
+  {"q":"你更看重？","opts":["公平和规则，一视同仁","每个人的感受和特殊情况","看事情本身的对错","照顾大多数人的情绪"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"你认为自己更接近？","opts":["理性冷静，以理服人","重情重义，以心换心","理性和感性都有，灵活运用","看情况，两者切换自如"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"当意见和他人产生冲突时，你？","opts":["坚持自己认为对的理由","考虑对方感受，寻求共识","各退一步，求同存异","不想争，看谁更有道理"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"对事不对人这句话，你认同吗？","opts":["认同，公私要分开","不太认同，人是感情动物","要看具体是什么事","有时候对，有时候不对"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"你更愿意被称赞？","opts":["聪明、能力强、效率高","善良、体贴、善解人意","有趣、有品位、有内涵","都挺好的，无所谓"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"你评价一个人的标准是？","opts":["能力和成果","人品和价值观","综合表现和缘分","合不合得来"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"当别人因为你的话生气时，你的第一反应是？","opts":["思考自己哪里说得不对","先道歉，照顾对方情绪","想想是不是对方理解错了","解释清楚，避免误会"],"dim":"TF","val":[0,-1,0,1]},
+  {"q":"你更喜欢的工作环境是？","opts":["专业、高效、有竞争","温暖、和谐、有归属感","自由、开放、有创造力","稳定、可预期、有秩序"],"dim":"TF","val":[1,-1,0,0]},
+  {"q":"出门前，你的习惯是？","opts":["提前规划好一切，按计划走","差不多就行，随机应变","大概想一下，细节临场决定","不喜欢计划，走一步看一步"],"dim":"JP","val":[1,0,0,-1]},
+  {"q":"你的房间/桌面通常是？","opts":["整洁有序，物品归位","表面有点乱，其实有规律","经常在变化，随心情","只有我知道东西在哪"],"dim":"JP","val":[1,0,-0.5,-1]},
+  {"q":"deadline 对你来说意味着？","opts":["必须严格遵守的底线","参考时间，可以灵活调整","最好能提前完成","有人催才有紧迫感"],"dim":"JP","val":[1,0,0.5,-1]},
+  {"q":"你喜欢的生活方式是？","opts":["有计划、有目标、有节奏","随心所欲、自由自在","有方向但保持弹性","相对固定，偶有惊喜"],"dim":"JP","val":[1,-1,0,0]},
+  {"q":"做一件事时，你更倾向于？","opts":["先想清楚再动手","边做边想，动态调整","先动手试了再说","根据实际情况决定"],"dim":"JP","val":[1,0,-1,0]},
+  {"q":"今日事今日毕，你对这句话的态度是？","opts":["必须做到，否则心里不舒服","尽量，但不勉强","不重要的事可以放一放","顺其自然，不给自己压力"],"dim":"JP","val":[1,0,-0.5,-1]},
+  {"q":"当你订了一个严格计划却被打断时，你？","opts":["焦虑，想办法补救","调整计划，继续推进","无所谓，改变就改变","烦躁，但最后还是接受"],"dim":"JP","val":[1,0,-1,0]},
+  {"q":"你更享受？","opts":["按计划完成目标的成就感","突如其来的惊喜和冒险","有条不紊推进的安心感","没有压力、自由自在的状态"],"dim":"JP","val":[1,-1,0,-0.5]},
+  {"q":"你的包里通常有什么？","opts":["整齐分类，需要的都在","基本用品，偶尔找不到东西","经常带一堆，不知道有没有用","很少带包，轻装上阵"],"dim":"JP","val":[1,0,0,-1]},
+  {"q":"你更倾向于？","opts":["提前做好充分准备","临场发挥，见招拆招","边准备边调整","准备太多反而紧张"],"dim":"JP","val":[1,-0.5,0,-1]}
+];
+
+var MBTI_DATA={
+  "INTJ":{"name":"建筑师","role":"战略思想家","desc":"你是一个理性而独立的思想者，拥有清晰的逻辑和长远的战略眼光。你喜欢构建系统，享受解决复杂问题的过程。独处是你的能量来源，你对知识和能力的追求近乎苛刻。你有自己的原则和标准，不轻易妥协。","strengths":"战略思维能力强，善于制定长远计划并坚持执行。独立自主，不依赖他人。逻辑清晰，分析问题一针见血。对知识和技能有强烈的好奇心和持续学习动力。意志坚定，不易被外界干扰或动摇。","strengthTags":["战略家","逻辑控","独立自主","完美主义","高标准"],"relationships":"你尊重独立和能力的伴侣，不喜欢表面的浪漫，更倾向于深层次的思想交流。你倾向于用行动而非言语表达关心。对关系质量要求高，宁缺毋滥。","career":"适合需要战略规划、系统分析和独立决策能力的领域。喜欢解决复杂问题，不喜欢重复性工作，需要足够的自主空间。","careerTags":["战略咨询","金融分析","科研工程","法律","IT架构"],"weakness":"对他人的情感需求可能过于忽视，显得冷漠。对自己的想法过于自信，可能低估他人的意见。社交互动对你来说常常是消耗而非充电。","growth":"尝试主动参与社交活动，关注他人的感受而非仅关注逻辑。学会欣赏不同类型的思维方式，接纳不完美的现实。适当降低对自己的标准，容许自己和他人犯错。"},
+  "INTP":{"name":"逻辑学家","role":"思想探险家","desc":"你是一个充满好奇心和求知欲的思考者，对世界的运行规律有着深沉的兴趣。你喜欢在脑海中构建复杂的理论模型，享受纯粹的思维乐趣。你内向而独立，对社交没有强烈需求，但你的内心世界无比丰富。你对模糊和矛盾有很高的容忍度，善于发现事物背后的深层逻辑。","strengths":"极强的逻辑思维和抽象分析能力。好奇心旺盛，学习能力出众。善于发现事物间的联系和规律。对复杂问题有耐心。独立思考，不盲从权威。","strengthTags":["思想家","逻辑大师","求知若渴","深度分析","创新思维"],"relationships":"你需要一个能接受你沉默、给你思考空间的人。你表达感情含蓄而内敛，但内心深情。你渴望被理解，尤其是智识层面的共鸣。表面冷淡，内心渴望有意义的连接。","career":"适合需要深度思考、研究和理论构建的领域。不喜欢被时间表束缚，需要足够的自主空间。","careerTags":["科研学术","计算机科学","哲学","数据分析","设计"],"weakness":"容易陷入过度分析和思考，迟迟不能行动。容易忽略现实生活的细节和人际关系。对情感表达困难，可能让身边的人感到疏离。","growth":"给自己设定思考的截止时间，强迫自己做出决策并采取行动。多关注现实生活的实践层面，主动维护重要的人际关系。学习表达自己的情感和想法，即使感觉不自然。"},
+  "ENTJ":{"name":"指挥官","role":"战略领袖","desc":"你是一个充满自信和能量的领导者，天生具有组织和指挥的能力。你思维敏捷、决策果断，喜欢掌控局面并推动目标达成。你不惧怕挑战，反而将其视为成长的机会。你对效率有极高的要求，讨厌拖沓和无效的努力。你的领导风格直接而有力，善于激励团队。","strengths":"卓越的领导力和组织能力。决策果断，敢于承担风险。逻辑思维强，善于战略规划。沟通表达清晰有力。自我驱动力强，追求卓越。","strengthTags":["领袖气质","决断力强","高效率","目标导向","激励大师"],"relationships":"你欣赏有能力、有主见的伴侣。你直接坦诚，不喜欢拐弯抹角。你倾向于掌控局面，但在亲密关系中需要学会倾听和接纳对方的感受。","career":"适合需要领导力、战略眼光和决策能力的领域。你是天生的管理者，喜欢挑战和竞争。","careerTags":["企业管理","投资银行","政治法律","创业","咨询"],"weakness":"可能显得过于强势和专制，不尊重他人的感受和意见。过于关注结果，忽略过程中的情感因素。对自己和他人要求过高，容易产生挫败感。","growth":"练习倾听，不要总是主导对话。关注他人的感受而非仅关注目标。学习在必要时示弱，接受自己不是全知全能的事实。给自己和别人一些犯错的空间。"},
+  "ENTP":{"name":"辩论家","role":"创意思维者","desc":"你是一个充满能量和创意的头脑，喜欢挑战现状，探索新的可能性。你思维敏捷、口才出众，善于从多个角度看问题并找出漏洞。你享受智识上的辩论和碰撞，把每个想法都当成有趣的玩具。你对无聊的例行公事没有耐心，总是寻找更有趣的事情。","strengths":"思维极度灵活，创造力丰富。善于发现问题的新角度。社交能力强，能和各种人打交道。适应变化的能力强。学习新事物的速度快。","strengthTags":["创新者","社交达人","点子王","适应力强","思维敏捷"],"relationships":"你需要一个能跟上你思维节奏、能和你辩论也能陪你玩的人。你喜欢有趣、新鲜的关系，需要伴侣能激发你的好奇心。情感表达上比较随性，不喜欢太过黏人的关系。","career":"适合需要创新、跨界和沟通能力的领域。你讨厌重复，渴望新鲜感。","careerTags":["创业投资","公关营销","咨询策划","法律","媒体"],"weakness":"容易虎头蛇尾，创意多但执行少。喜欢辩论可能让身边的人感到疲惫。注意力容易分散，难以长时间专注于一件事。对规则和制度的耐心有限。","growth":"选择一个想法坚持到底，把它从创意变成现实。学习在不破坏关系的前提下表达不同意见，练习更好地倾听而非总是反驳。"},
+  "INFJ":{"name":"提倡者","role":"理想主义者","desc":"你是一个深刻而理想主义的思考者，对人性和生命的意义有着敏锐的洞察。你有着强烈的价值观，致力于让世界变得更好。你安静而有同理心，是很好的倾听者。你对人际关系有着细腻的感知，能察觉到他人细微的情感变化。你追求深度而非广度，宁可少而精。","strengths":"极强的同理心和共情能力。对他人情感敏感，善于支持他人。有坚定的价值观和使命感。洞察力强，能看到人背后的真实需求。文字和语言表达有感染力。","strengthTags":["理想主义者","共情高手","洞察人心","使命驱动","安静的力量"],"relationships":"你渴望深刻而真实的连接，需要被理解和欣赏。你是忠诚的伴侣，愿意为关系投入大量情感。你在亲密关系中可能过于理想化，需要学会接纳现实的不完美。","career":"适合需要人际洞察和使命感的工作。你希望工作能帮助他人或产生积极影响。","careerTags":["心理咨询","教育培训","公益慈善","文学艺术","医疗"],"weakness":"过度关注他人的需求而忽视自己的需要。容易因为达不到理想而感到沮丧。对批评和冲突过于敏感，有时会压抑自己的真实想法。","growth":"学会更多地为自己发声，维护自己的边界。允许自己和他人不完美，接受现实的局限性。多关注行动而非仅仅停留在思考和感受中。"},
+  "INFP":{"name":"调停者","role":"诗意梦想家","desc":"你是一个温暖、富有同理心的理想主义者，内心世界丰富而独特。你重视真实和内在的一致性，对意义和价值有着深刻的追求。你善于理解他人的情感和立场，是很好的沟通桥梁。你有强烈的个人价值观，会默默为自己的信念付出行动。","strengths":"共情能力极强，善于理解他人的情感。富有创造力和艺术感。对价值观的坚守。善于发现事物的美好。文字表达能力出众。","strengthTags":["浪漫主义者","创意天才","共情者","价值坚守者","理想伙伴"],"relationships":"你需要一个能理解你内心世界的深度连接。你是忠诚而投入的伴侣，但表达感情的方式比较含蓄。你渴望被看见和欣赏，但可能不擅长主动索取。","career":"适合需要创意、同理心和价值表达的领域。你渴望工作与个人价值观一致。","careerTags":["文学创作","艺术设计","心理咨询","社会工作","教育"],"weakness":"过度理想化，容易对现实失望。难以做决定，尤其是面对冲突时。过度自我批评，有时陷入负面情绪。","growth":"学会在理想和现实之间找到平衡，接受不完美是生活的一部分。练习做决定并承担后果，即使是次优选择也好过无限拖延。"},
+  "ENFJ":{"name":"主人公","role":"魅力领袖","desc":"你是一个充满魅力和感染力的领导者，天生善于激励和启发他人。你有着强烈的责任感，关注他人的成长和发展。你善于发现每个人的潜力，并真诚地希望帮助他们成为更好的人。你的热情和理想主义能够感染周围的人。","strengths":"极强的沟通和激励能力。真诚关心他人的成长。富有感染力的热情。善于发现他人的优点。领导力自然而有魅力。","strengthTags":["魅力领袖","激励大师","理想主义者","人际高手","使命感强"],"relationships":"你是热情而投入的伴侣，渴望深度的情感连接。你习惯照顾身边的人，有时需要提醒自己也要照顾好自己。你在关系中追求和谐，但需要学会处理冲突而非回避。","career":"适合需要领导、激励和培养他人的领域。你喜欢看到自己的努力能帮助他人成长。","careerTags":["教育培训","企业管理","公关","人力资源","社会工作"],"weakness":"过度在意他人的看法和评价，可能为了取悦他人而忽视自己的需要。难以对他人说不，承担责任过多。对冲突和批评过于敏感。","growth":"学会设定边界，对不属于自己责任范围的事情说不。关注自己的需要和感受，不要总是把他人放在第一位。学会接受建设性的批评作为成长的机会。"},
+  "ENFP":{"name":"竞选者","role":"热情追梦人","desc":"你是一个充满热情和创造力的自由灵魂，对生活有着无限的热爱和好奇。你善于发现可能性，总是能看到别人看不到的机会。你的能量和热情能感染周围的人，你热爱自由，不喜欢被束缚和限制。你善于社交，喜欢和各种各样的人建立联系。","strengths":"热情而有感染力，能激励周围的人。创造力丰富，总有新点子。善于社交，快速和人建立联系。适应能力强，能灵活应对变化。对新鲜事物充满好奇，学习能力强。","strengthTags":["热情洋溢","社交达人","创意无限","灵活适应","好奇心强"],"relationships":"你是充满浪漫和热情的伴侣，喜欢给关系带来新鲜感和惊喜。你需要伴侣能和你一起探索和成长。你有时难以做出承诺，需要学会为关系投入稳定的时间和精力。","career":"适合需要创意、沟通和灵活性的领域。你讨厌单调重复，渴望工作有意义。","careerTags":["公关营销","创意设计","媒体","旅游","活动策划"],"weakness":"容易三分钟热度，虎头蛇尾。难以专注和坚持，注意力容易转移。有时过于理想化，忽视现实障碍。过度依赖他人的认可和外部刺激。","growth":"学会专注于少数想法并坚持到底。给自己设定具体的里程碑和截止日期。接受并非所有想法都需要立即实现，学会筛选优先级。"},
+  "ISTJ":{"name":"物流师","role":"脚踏实地者","desc":"你是一个务实、可靠且负责任的人，重视承诺和职责。你做事有条理，注重细节和事实。你是一个传统的守护者，重视规则和秩序，对组织和系统有天然的热爱。你的可靠性和专业性使你成为他人信赖的依靠。","strengths":"极其可靠，承诺的事情一定做到。注重细节，做事有条理。责任心强，值得信赖。专业能力强，专注精通。善于组织和规划。","strengthTags":["可靠","责任强","细节控","专业","有条理"],"relationships":"你是忠诚而可靠的伴侣，重视承诺和稳定。你用行动而非言语表达爱意。你需要时间和空间来处理情感，情感表达上可能比较含蓄。你欣赏有同样职业道德和责任感的伴侣。","career":"适合需要专注、可靠和专业能力的领域。你喜欢结构清晰、职责明确的工作环境。","careerTags":["财务审计","行政管理","法律","医疗","质量管理"],"weakness":"过于保守，抗拒变化和新想法。过于关注规则和程序，可能显得不够灵活。对自己和他人要求过高，可能缺乏耐心。对情感表达困难，显得有些冷漠。","growth":"对新的可能性保持开放态度，不要总是依赖过去的经验。学会欣赏他人的不同做事方式，即使和自己不同。练习情感表达，让身边的人知道你的感受。"},
+  "ISFJ":{"name":"守护者","role":"温暖守护者","desc":"你是一个温暖、忠诚且富有责任心的守护者。你重视传统和承诺，是朋友和家人最可靠的依靠。你善于照顾他人的需要，默默付出却不求回报。你有着细腻的观察力，能注意到他人忽视的细节。你的安静和耐心为周围的人带来安心和温暖。","strengths":"温暖而有爱心，善于照顾他人。忠诚可靠，重视承诺。细心周到，注意细节。善于维护和谐的关系。有强烈的责任感和职业道德。","strengthTags":["温暖守护","忠诚可靠","细心周到","富有爱心","脚踏实地的"],"relationships":"你是极其忠诚和投入的伴侣，默默为关系付出。你用服务和关怀表达爱意。你需要被欣赏和认可，但往往不主动索取。你渴望稳定和长期的关系。","career":"适合需要细心、耐心和人际关怀的领域。你喜欢在支持性的环境中工作，为他人提供帮助。","careerTags":["护理","教育","行政管理","图书管理","客户服务"],"weakness":"过度付出而忽视自己的需要。难以说不，承担过多责任。过度关注他人的看法和评价。对变化和冲突感到不安，可能回避必要的困难对话。","growth":"学会优先考虑自己的需要，不要总是把他人放在第一位。练习表达自己的需求和感受，即使感觉不自在。接受变化是生活的一部分，尝试以开放的心态面对新的可能性。"},
+  "ESTJ":{"name":"总经理","role":"组织管理者","desc":"你是一个天生的管理者和组织者，重视效率、秩序和传统。你决策果断，执行力强，善于将计划转化为行动。你有着强烈的责任感和职业道德，尊重规则和程序。你说话直率，行事果断，是团队的可靠支柱。","strengths":"卓越的组织和管理能力。决策果断，执行力强。逻辑清晰，善于解决问题。强烈的责任感和职业道德。善于设定目标和追踪进度。","strengthTags":["组织能力强","决断力","执行力强","传统守护","领导力"],"relationships":"你是直接而坦诚的伴侣，重视承诺和责任。你用实际行动照顾家人和朋友。你在关系中喜欢有一定的掌控感，需要学会更多倾听和接纳对方的感受。","career":"适合需要管理和组织的领域。你是天生的领导者，喜欢在结构清晰、目标明确的环境中工作。","careerTags":["企业管理","行政管理","法律","金融","军事"],"weakness":"过于强势和专制，不够灵活。对人际情感关注不足，可能显得粗线条。过于依赖传统和规则，不善于应对模糊情况。可能显得缺乏同情心。","growth":"在坚持目标的同时，也要关注他人的感受和需求。学习欣赏不同的做事方式，不一定非要按你的方式来。练习在必要时灵活变通，接纳新的想法和可能性。"},
+  "ESFJ":{"name":"执政官","role":"社交达人","desc":"你是一个热情、友好且善于社交的人，天生关心他人并乐于助人。你重视人际和谐，善于察觉他人的需要并及时提供支持。你的温暖和热情为周围的人带来舒适和归属感。你是团队中的黏合剂，善于协调不同的人际关系。","strengths":"极其善于社交，人际网络广泛。富有同情心，关心他人的需要。热情友好，容易与人建立联系。善于协调和调解冲突。乐于助人，不求回报。","strengthTags":["社交高手","富有爱心","协调能力强","热情友好","善于支持"],"relationships":"你是极其投入和温暖的伴侣，渴望在亲密关系中获得认可和欣赏。你用关怀和服务表达爱意。你有时过于在意他人的看法，需要学会更关注自己的感受和需求。","career":"适合需要人际互动和关怀的领域。你喜欢在支持性的团队环境中工作。","careerTags":["客户服务","人力资源","护理","教育","社会服务"],"weakness":"过于在意他人的看法，可能为了取悦他人而失去自我。难以拒绝他人的请求，承担过多责任。过度关注和谐，可能回避必要的冲突和困难对话。对批评过于敏感。","growth":"学会设定边界，保护自己的时间和精力。接受并非所有人都能被满足，不需要对所有人负责。练习面对冲突，认识到有时困难对话是必要的。"},
+  "ISTP":{"name":"鉴赏家","role":"实用探索者","desc":"你是一个冷静、理性且善于分析的实用主义者。你对事物的运作原理有着天然的好奇心，喜欢动手操作和解决问题。你独立自主，享受独处和自由。你能在危机中保持冷静，是解决紧急问题的高手。","strengths":"极强的分析和解决问题的能力。动手能力强，善于修理和操作机械。冷静理性，在压力下保持沉着。灵活适应，能快速应对变化。务实，不空谈，注重实效。","strengthTags":["动手能力强","冷静理性","问题解决者","灵活适应","务实"],"relationships":"你是一个独立而自由的伴侣，需要足够的空间和个人自由。你用行动而非言语表达关心。情感表达含蓄，可能让伴侣感到难以捉摸。你欣赏能和你一起动手做事或探索的伴侣。","career":"适合需要动手操作和解决问题的领域。你喜欢能独立工作、有一定自主空间的环境。","careerTags":["工程","机械维修","IT技术","建筑","航空"],"weakness":"过于内向和独立，可能显得疏离。难以表达和理解情感，可能在人际关系中遇到困难。对规则和计划不耐烦，显得有些冲动。容易厌倦单调和重复。","growth":"主动维护重要的人际关系，不要总是等人来找你。练习表达自己的情感和想法，让身边的人了解你的内心世界。尝试参与社交活动，拓展自己的人际网络。"},
+  "ISFP":{"name":"探险家","role":"自由艺术家","desc":"你是一个温和、敏感且富有艺术气质的自由灵魂。你活在当下，享受生活中的美好和新鲜事物。你有着独特的审美和创造力，默默地用自己的方式表达美。你谦逊而不争，善于在安静中找到快乐。","strengths":"独特的审美和艺术创造力。敏感细腻，能感知他人忽视的美。灵活适应，开放接受新体验。温和谦逊，不争强好胜。善于动手创作，有艺术天分。","strengthTags":["艺术家气质","审美独特","敏感细腻","自由灵活","创意无限"],"relationships":"你是一个温柔而浪漫的伴侣，用细腻的方式表达爱意。你需要空间和自由，不喜欢被约束和计划。你在情感上比较内敛，需要一个能理解和欣赏你独特性的伴侣。","career":"适合需要创造力和审美能力的领域。你喜欢能表达个人风格和审美的工作环境。","careerTags":["艺术设计","摄影","室内设计","音乐","时尚"],"weakness":"过于逃避责任和困难的决定。可能显得犹豫不决，缺乏主动性。难以应对批评和冲突，容易受伤。对物质和地位不太在意，可能缺乏动力追求世俗成功。","growth":"学会面对困难的决定，不要总是逃避。接受建设性的批评作为成长的一部分，尝试从中学习。为自己设定一些目标，增加内在的动力和方向感。"},
+  "ESTP":{"name":"企业家","role":"行动冒险家","desc":"你是一个充满活力和行动力的人，喜欢活在当下，追求刺激和新鲜感。你善于发现问题并立即采取行动，是天生的危机处理者。你务实而灵活，善于利用眼前的资源和机会。你的能量和热情能感染周围的人。","strengths":"极强的行动力和执行力。善于危机处理和快速决策。务实灵活，善于利用资源。社交能力强，人脉广泛。适应力强，不畏挑战。","strengthTags":["行动派","危机处理","社交达人","务实灵活","充满能量"],"relationships":"你是一个充满活力和浪漫的伴侣，喜欢给关系带来新鲜感和惊喜。你需要能和你一起体验生活、接受冒险的伴侣。你不太擅长处理深度的情感对话，需要学会更多关注伴侣的情感需求。","career":"适合需要快速行动和适应变化的领域。你喜欢有挑战、有刺激的工作环境。","careerTags":["创业","销售","房地产","演艺","体育"],"weakness":"容易冲动，缺乏长期规划。注意力容易转移，难以坚持一件事。对规则和计划不耐烦，显得有些无组织。可能忽视长期后果，过度追求即时满足。","growth":"为长期目标制定计划，并坚持追踪进度。学会控制冲动，在行动前多考虑后果。培养深度思考的能力，不要总是凭直觉行事。关注他人的感受，在关系中投入更多时间。"},
+  "ESFP":{"name":"表演者","role":"活在当下","desc":"你是一个热情洋溢、热爱生活的乐天派，是人群中的开心果。你善于社交，喜欢成为关注的焦点。你的乐观和热情能感染周围的人，你热爱美好的事物，追求生活的乐趣和新鲜感。","strengths":"极强的社交能力和感染力。乐观热情，能激励周围的人。活在当下，享受生活的美好。富有表现力，艺术和表演天赋强。灵活适应，善于即兴发挥。","strengthTags":["社交明星","开心果","乐观积极","表现力强","活在当下"],"relationships":"你是一个充满热情和浪漫的伴侣，喜欢为关系注入乐趣和新鲜感。你需要伴侣的注意和欣赏，不喜欢被冷落。你在情感上直接而坦诚，善于表达爱意。","career":"适合需要社交互动和表现力的领域。你喜欢有趣、有活力、每天都不一样的工作。","careerTags":["演艺娱乐","主持","公关","旅游","酒店管理"],"weakness":"容易厌倦，难以坚持单调的工作和关系。过于追求表面的快乐，可能回避深度的情感交流。冲动消费，不善于理财。对批评过于敏感，难以接受负面反馈。","growth":"学会坚持，即使事情变得无聊或困难。为自己设定长期目标，不要总是只看眼前。学习处理更深层次的情感话题，提高情感智慧。培养理财意识，为未来做储蓄和规划。"}
+};
+
+var TOTAL=16;
+var cur=0,total=TOTAL,answers=[],pool=[],scores={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function showPage(id){
+  document.getElementById("startPage").classList.remove("on");
+  document.getElementById("qPage").classList.remove("on");
+  document.getElementById("resPage").classList.remove("show");
+  if(id==="startPage")document.getElementById("startPage").classList.add("on");
+  if(id==="qPage")document.getElementById("qPage").classList.add("on");
+  if(id==="resPage")document.getElementById("resPage").classList.add("show");
+}
+
+function startTest(){
+  pool=shuffle(ALL_QUESTIONS.slice()).slice(0,total);
+  answers=new Array(total).fill(null);
+  scores={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  cur=0;
+  showPage("qPage");
+  renderQ();
+  updateProgress();
+  highlightDim();
+}
+
+function renderQ(){
+  var q=pool[cur];
+  document.getElementById("qNum").textContent="问题 "+(cur+1)+" / "+total;
+  document.getElementById("qTxt").textContent=q.q;
+  var ctn=document.getElementById("optsCtn");
+  ctn.innerHTML="";
+  q.opts.forEach(function(opt,i){
+    var div=document.createElement("div");
+    div.className="opt"+(answers[cur]===i?" sel":"");
+    div.innerHTML="<div class=opt-letter>选项 "+(i+1)+"</div><div class=opt-text>"+opt+"</div>";
+    div.onclick=(function(idx){return function(){
+      answers[cur]=idx;
+      renderQ();
+      document.getElementById("nextBtn").disabled=false;
+      updateProgress();
+      highlightDim();
+    };})(i);
+    ctn.appendChild(div);
+  });
+  document.getElementById("prevBtn").disabled=cur===0;
+  var nextBtn=document.getElementById("nextBtn");
+  nextBtn.disabled=answers[cur]===null;
+  if(cur===total-1){
+    nextBtn.textContent="查看结果 \u2192";
+    nextBtn.onclick=function(){calcResult();showPage("resPage");};
+  }else{
+    nextBtn.textContent="下一题 \u2192";
+    nextBtn.onclick=function(){nextQ();};
+  }
+}
+
+function nextQ(){if(cur<total-1){cur++;renderQ();}}
+function prevQ(){if(cur>0){cur--;renderQ();}}
+
+function updateProgress(){
+  var done=answers.filter(function(v){return v!==null;}).length;
+  document.getElementById("pFill").style.width=(done/total*100)+"%";
+  document.getElementById("pLbl").textContent=done+" / "+total+" \u9898";
+}
+
+function highlightDim(){
+  var dimOrder=["EI","SN","TF","JP"];
+  var qNum=cur+1; // 1-indexed
+  dimOrder.forEach(function(d,idx){
+    var el=document.getElementById("d-"+d.toLowerCase());
+    if(!el)return;
+    el.classList.remove("active","done");
+    // qNum 1-4:  dim 0 active; 5-8: dims 0-1; 9-12: dims 0-2; 13-16: all
+    if(qNum>=1&&qNum<=4&&idx===0)el.classList.add("active");
+    if(qNum>=5&&qNum<=8&&idx<=1)el.classList.add("active");
+    if(qNum>=9&&qNum<=12&&idx<=2)el.classList.add("active");
+    if(qNum>=13&&idx<=3)el.classList.add("active");
+    // done: all dims before current threshold are done
+    if(qNum>=5&&idx===0)el.classList.add("done");
+    if(qNum>=9&&idx===1)el.classList.add("done");
+    if(qNum>=13&&idx===2)el.classList.add("done");
+    if(qNum>=17&&idx===3)el.classList.add("done");
+  });
+}
+
+function calcResult(){
+  pool.forEach(function(q,i){
+    if(answers[i]===null)return;
+    var v=q.val[answers[i]];
+    if(q.dim==="EI")v>=0?scores.E+=Math.abs(v):scores.I+=Math.abs(v);
+    if(q.dim==="SN")v>=0?scores.S+=Math.abs(v):scores.N+=Math.abs(v);
+    if(q.dim==="TF")v>=0?scores.T+=Math.abs(v):scores.F+=Math.abs(v);
+    if(q.dim==="JP")v>=0?scores.J+=Math.abs(v):scores.P+=Math.abs(v);
+  });
+  var mbti=(scores.E>=scores.I?"E":"I")+(scores.S>=scores.N?"S":"N")+(scores.T>=scores.F?"T":"F")+(scores.J>=scores.P?"J":"P");
+  var data=MBTI_DATA[mbti]||{name:"\u672a\u77e5",role:"",desc:"\u672a\u627e\u5230\u8be5\u7c7b\u578b\u6570\u636e",strengths:"",strengthTags:[],relationships:"",career:"",careerTags:[],weakness:"",growth:""};
+  document.getElementById("rMbti").textContent=mbti;
+  document.getElementById("rSub").textContent=data.role||data.name;
+  document.getElementById("rName").textContent=data.name+"\uff08"+mbti+"\uff09";
+  document.getElementById("rDesc").textContent=data.desc;
+  document.getElementById("rStrengths").textContent=data.strengths;
+  document.getElementById("rRelationships").textContent=data.relationships;
+  document.getElementById("rCareer").textContent=data.career;
+  document.getElementById("rWeakness").textContent=data.weakness;
+  document.getElementById("rGrowth").textContent=data.growth;
+  var stEl=document.getElementById("rStrengthTags");
+  stEl.innerHTML="";
+  (data.strengthTags||[]).forEach(function(t){var s=document.createElement("span");s.className="res-tag";s.textContent=t;stEl.appendChild(s);});
+  var ctEl=document.getElementById("rCareerTags");
+  ctEl.innerHTML="";
+  (data.careerTags||[]).forEach(function(t){var s=document.createElement("span");s.className="res-tag";s.textContent=t;ctEl.appendChild(s);});
+  setTimeout(function(){
+    document.getElementById("b-ei").style.width=(scores.E/(scores.E+scores.I||1)*100)+"%";
+    document.getElementById("b-sn").style.width=(scores.S/(scores.S+scores.N||1)*100)+"%";
+    document.getElementById("b-tf").style.width=(scores.T/(scores.T+scores.F||1)*100)+"%";
+    document.getElementById("b-jp").style.width=(scores.J/(scores.J+scores.P||1)*100)+"%";
+  },100);
+}
+
+function restart(){
+  document.getElementById("b-ei").style.width="0%";
+  document.getElementById("b-sn").style.width="0%";
+  document.getElementById("b-tf").style.width="0%";
+  document.getElementById("b-jp").style.width="0%";
+  showPage("startPage");
+  document.getElementById("pFill").style.width="0%";
+  document.getElementById("pLbl").textContent="0 / "+TOTAL+" \u9898";
+  ["d-ei","d-sn","d-tf","d-jp"].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.remove("active","done");});
+}
+
+window.onload=function(){showPage("startPage");};
+
+</script>E html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 测试</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--card:#13131a;--border:#22222f;
+  --text:#e8e8f0;--text-dim:#6b6b80;
+  --e:#ff6b9d;--i:#a78bfa;--s:#34d399;--n:#fb923c;
+  --t:#60a5fa;--f:#f472b6;--j:#fbbf24;--p:#818cf8;
+}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;background-image:radial-gradient(ellipse 80% 50% at 50% -5%,rgba(176,106,255,0.13) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 85% 105%,rgba(0,212,255,0.07) 0%,transparent 50%)}
+.container{max-width:620px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
+.header{text-align:center;padding:48px 0 28px;margin-bottom:28px}
+.header-title{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1.1;background:linear-gradient(135deg,#ff4fa0 0%,#b06aff 50%,#00d4ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.header-sub{font-size:12px;color:var(--text-dim);font-weight:300;letter-spacing:3px}
+.dims{display:flex;justify-content:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.dim-pill{font-size:10px;font-weight:700;letter-spacing:1.5px;padding:5px 14px;border-radius:20px;border:1px solid;opacity:0.3;transition:all 0.3s ease;cursor:default}
+.dim-pill.active{opacity:1}.dim-pill.done{opacity:0.65}
+.dim-ei{border-color:var(--e);color:var(--e);background:rgba(255,107,157,0.07)}
+.dim-sn{border-color:var(--s);color:var(--s);background:rgba(52,211,153,0.07)}
+.dim-tf{border-color:var(--t);color:var(--t);background:rgba(96,165,250,0.07)}
+.dim-jp{border-color:var(--j);color:var(--j);background:rgba(251,191,36,0.07)}
+.prog-wrap{margin-bottom:36px}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#ff4fa0,#b06aff,#00d4ff);transition:width 0.45s cubic-bezier(0.4,0,0.2,1);width:0%}
+.prog-label{text-align:center;font-size:11px;color:var(--text-dim);letter-spacing:1px}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;margin-bottom:14px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(176,106,255,0.4),transparent)}
+.q-num{font-size:11px;font-weight:500;letter-spacing:2.5px;color:var(--text-dim);margin-bottom:14px;text-transform:uppercase}
+.q-text{font-size:19px;font-weight:500;line-height:1.65;color:var(--text)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.opt{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;transition:all 0.2s ease;text-align:left;position:relative;overflow:hidden}
+.opt::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:0;transition:opacity 0.2s ease;pointer-events:none}
+.opt:nth-child(1)::after{background:linear-gradient(135deg,rgba(255,107,157,0.1),rgba(176,106,255,0.06))}
+.opt:nth-child(2)::after{background:linear-gradient(135deg,rgba(167,139,250,0.1),rgba(96,165,250,0.06))}
+.opt:nth-child(3)::after{background:linear-gradient(135deg,rgba(52,211,153,0.1),rgba(96,165,250,0.06))}
+.opt:nth-child(4)::after{background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(251,191,36,0.04))}
+.opt:hover{border-color:rgba(176,106,255,0.4);transform:translateY(-2px)}
+.opt:hover::after{opacity:1}
+.opt.sel{border-color:rgba(176,106,255,0.6);background:rgba(176,106,255,0.05)}
+.opt.sel::after{opacity:1}
+.opt-letter{font-size:9px;font-weight:700;letter-spacing:1.5px;margin-bottom:7px;opacity:0.45}
+.opt-text{font-size:14px;font-weight:400;line-height:1.55;color:var(--text)}
+.nav-row{display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:11px 24px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:all 0.2s ease}
+.btn:hover:not(:disabled){border-color:rgba(176,106,255,0.5);background:rgba(176,106,255,0.08);transform:translateY(-1px)}
+.btn:disabled{opacity:0.28;cursor:not-allowed;transform:none!important}
+.btn-pri{background:linear-gradient(135deg,rgba(176,106,255,0.22),rgba(0,212,255,0.18));border-color:rgba(176,106,255,0.45)}
+.res{display:none;text-align:center;padding-top:10px}
+.res.show{display:block}
+.res-lbl{font-size:11px;letter-spacing:3px;color:var(--text-dim);margin-bottom:14px;text-transform:uppercase}
+.res-mbti{font-size:80px;font-weight:900;letter-spacing:10px;line-height:1;margin-bottom:6px;background:linear-gradient(135deg,var(--e),var(--s),var(--t),var(--j));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:mbtiReveal 0.7s cubic-bezier(0.4,0,0.2,1) both}
+@keyframes mbtiReveal{from{opacity:0;transform:scale(0.8) translateY(14px);letter-spacing:40px}to{opacity:1;transform:scale(1) translateY(0);letter-spacing:10px}}
+.res-sub{font-size:17px;color:var(--text-dim);margin-bottom:36px;font-weight:300}
+.res-dims{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.dim-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:left}
+.dim-hdr{font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:9px;text-transform:uppercase}
+.dim-bg{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:7px}
+.dim-fill{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(0.4,0,0.2,1)}
+.dim-fi{background:linear-gradient(90deg,var(--e),var(--i))}
+.dim-fn{background:linear-gradient(90deg,var(--s),var(--n))}
+.dim-ft{background:linear-gradient(90deg,var(--t),var(--f))}
+.dim-fj{background:linear-gradient(90deg,var(--j),var(--p))}
+.dim-tags{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:1px}
+.lft{color:var(--e)}.rgt{color:var(--i)}
+.dim-sn .lft{color:var(--s)}.dim-sn .rgt{color:var(--n)}
+.dim-tf .lft{color:var(--t)}.dim-tf .rgt{color:var(--f)}
+.dim-jp .lft{color:var(--j)}.dim-jp .rgt{color:var(--p)}
+.res-desc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;text-align:left;margin-bottom:16px}
+.res-desc h3{font-size:15px;font-weight:700;margin-bottom:10px;background:linear-gradient(135deg,#ff4fa0,#b06aff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.res-desc p{font-size:14px;line-height:1.85;color:var(--text-dim);font-weight:300}
+.res-section-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase}
+.res-section-content{font-size:13.5px;line-height:1.8;color:var(--text-dim);font-weight:300}
+.res-tag{display:inline-block;padding:4px 12px;background:rgba(176,106,255,0.1);border:1px solid rgba(176,106,255,0.3);border-radius:20px;font-size:11px;font-weight:500;color:var(--text);margin:3px}
+.res-tags-wrap{margin-top:12px}
+.btn-res{padding:13px 36px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:500;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:all 0.2s ease;margin-top:8px}
+.btn-res:hover{border-color:rgba(176,106,255,0.5);background:rgba(176,106,255,0.08);transform:translateY(-1px)}
+.start{text-align:center;padding:36px 0}
+.start .ico{font-size:70px;margin-bottom:22px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.start h2{font-size:26px;font-weight:700;margin-bottom:13px;background:linear-gradient(135deg,#ff4fa0,#b06aff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.start p{font-size:14px;color:var(--text-dim);line-height:1.85;margin-bottom:34px;font-weight:300}
+.start-btn{padding:14px 52px;border-radius:14px;border:none;background:linear-gradient(135deg,#ff4fa0,#b06aff);color:#fff;font-size:15px;font-weight:700;font-family:'Noto Sans SC',sans-serif;cursor:pointer;letter-spacing:2px;transition:all 0.3s ease;box-shadow:0 4px 28px rgba(176,106,255,0.35)}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(176,106,255,0.55)}
+.page{display:none}.page.on{display:block}
+@media(max-width:520px){.header-title{font-size:32px}.q-text{font-size:16px}.opts{grid-template-columns:1fr}.res-mbti{font-size:58px;letter-spacing:6px}.res-dims{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+
+<script>
+const TOTAL = 16;
+
+// 题库：val 数组对应4个选项的分值，正数=偏向左侧字母，负数=偏向右侧字母，0=中性
+const ALL_QUESTIONS = [
+  // EI 维度
+  { q: "社交聚会中，你通常的状态是？", opts: ["主动和陌生人搭话，是全场焦点", "和熟悉的人扎堆，安静待在一旁", "选择性社交，不会刻意表现", "视情况而定，人多就低调"], dim: "EI", val: [1, -1, 0, 0] },
+  { q: "独处对你来说意味着什么？", opts: ["充电的必要方式，享受安静", "偶尔可以接受，但别太久", "有点无聊，总想找点事做", "看心情决定"], dim: "EI", val: [-1, -0.5, 1, 0] },
+  { q: "在公开发言或演讲时，你通常？", opts: ["享受舞台，愈发自如", "紧张但能完成", "尽量推脱或准备到最后一刻", "紧张到声音发抖"], dim: "EI", val: [1, 0.5, -0.5, -1] },
+  { q: "当你遇到问题时，你更倾向于？", opts: ["找人多聊聊，理清思路", "自己安静思考后再说", "先动手试，行动中找答案", "看看别人怎么做的"], dim: "EI", val: [1, -0.5, 0, 0] },
+  { q: "周末你更喜欢？", opts: ["约朋友出去玩，聚餐轰趴", "在家看书、追剧、放松", "一个人去咖啡馆或户外走走", "做兼职或学习充电"], dim: "EI", val: [1, -1, 0, 0] },
+  { q: "和新认识的人初次见面，你？", opts: ["热情友好，主动打开话题", "礼貌微笑，等对方先开口", "观察一段时间再说", "有点紧张，不知道该说什么"], dim: "EI", val: [1, 0, -0.5, -1] },
+  { q: "你的朋友圈更新频率？", opts: ["经常发，分享生活点滴", "偶尔发，有特别的事才发", "只看不发，或很少发", "从不发朋友圈"], dim: "EI", val: [1, 0, -1, -1] },
+  { q: "在会议上，你更愿意？", opts: ["积极发言，提出想法", "认真听，偶尔补充", "等别人说完了再发表意见", "尽量不说话，做笔记就好"], dim: "EI", val: [1, 0.5, -0.5, -1] },
+  { q: "你喜欢什么样的学习方式？", opts: ["小组讨论，互动学习", "独自看书或看视频", "边做边学，实践出真知", "听老师讲解，系统化学习"], dim: "EI", val: [1, -0.5, 0, 0] },
+  { q: "你喜欢什么样的工作氛围？", opts: ["开放式，大家随时交流", "安静独立，各干各的", "有事说事，没事各自忙", "有个小团队就好"], dim: "EI", val: [1, -1, 0, 0] },
+
+  // SN 维度
+  { q: "你看小说或电影时，更关注？", opts: ["沉浸在情节和画面感里", "更关注情节逻辑是否合理", "边看边思考作者想表达什么", "快速看过，只看关键情节"], dim: "SN", val: [-1, 1, 0, 1] },
+  { q: "描述问题时，你更注重？", opts: ["具体的细节和数据", "抽象的概念和可能性", "两者结合，讲清也讲透", "看情况，看对方需要什么"], dim: "SN", val: [1, -1, 0, 0] },
+  { q: "制定计划时，你更倾向于？", opts: ["列出具体步骤，逐一执行", "有个大概方向，边走边调整", "想很多种可能性，留有余地", "根据经验快速决定"], dim: "SN", val: [1, 0, -1, 0] },
+  { q: "你更关注？", opts: ["眼前的实际问题和解决方案", "未来的可能性和长远发展", "现在和未来都要兼顾", "过去积累的经验和教训"], dim: "SN", val: [1, -1, 0, 0] },
+  { q: "当你听到一个新想法时，第一反应是？", opts: ["这在实际中能实现吗？", "这个想法好有创意，好酷！", "先听听对方的完整思路", "想想它和现有想法的关系"], dim: "SN", val: [1, -1, 0, 0] },
+  { q: "你更擅长记住？", opts: ["具体的细节、数字、事实", "整体印象和感觉", "两者都能记住不少", "很难刻意记忆，靠理解"], dim: "SN", val: [1, -1, 0, 0] },
+  { q: "读图时，你更关注？", opts: ["画面里具体的人物和场景", "画面背后的象征意义", "色彩、构图等美学元素", "图片和文字的配合关系"], dim: "SN", val: [1, -0.5, 0, 0] },
+  { q: "你喜欢的老师授课风格是？", opts: ["讲案例、讲操作、讲实战", "讲原理、讲本质、讲规律", "有故事、有情感、有启发", "逻辑清晰、有条理就好"], dim: "SN", val: [1, 0, -0.5, 0] },
+  { q: "当有人说「一切皆有可能」时，你的感受是？", opts: ["认可，世界的可能性是无限的", "有点虚，还是要看实际", "很浪漫，但也要落地", "这句话本身就有问题"], dim: "SN", val: [-1, 1, 0, 1] },
+  { q: "处理问题时，你习惯？", opts: ["用已有的经验和方法解决", "尝试新思路，不走寻常路", "两者结合，哪个有效用哪个", "先理解问题本质再决定"], dim: "SN", val: [1, -1, 0, 0] },
+
+  // TF 维度
+  { q: "做重要决策时，你更依赖？", opts: ["逻辑和数据，理性分析", "内心的感受和他人意见", "权衡利弊后再决定", "相信自己的直觉"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "当朋友向你诉苦时，你通常？", opts: ["分析问题，给出解决方案", "陪伴和共情，说「我懂你」", "说些开心的事转移注意力", "给点时间，自己消化就好"], dim: "TF", val: [0.5, -1, 0, 0] },
+  { q: "你更看重？", opts: ["公平和规则，一视同仁", "每个人的感受和特殊情况", "看事情本身的对错", "照顾大多数人的情绪"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "你认为自己更接近？", opts: ["理性冷静，以理服人", "重情重义，以心换心", "理性和感性都有，灵活运用", "看情况，两者切换自如"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "当意见和他人产生冲突时，你？", opts: ["坚持自己认为对的理由", "考虑对方感受，寻求共识", "各退一步，求同存异", "不想争，看谁更有道理"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "「对事不对人」这句话，你认同吗？", opts: ["认同，公私要分开", "不太认同，人是感情动物", "要看具体是什么事", "有时候对，有时候不对"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "你更愿意被称赞？", opts: ["聪明、能力强、效率高", "善良、体贴、善解人意", "有趣、有品位、有内涵", "都挺好的，无所谓"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "你评价一个人的标准是？", opts: ["能力和成果", "人品和价值观", "综合表现和缘分", "合不合得来"], dim: "TF", val: [1, -1, 0, 0] },
+  { q: "当别人因为你的话生气时，你的第一反应是？", opts: ["思考自己哪里说得不对", "先道歉，照顾对方情绪", "想想是不是对方理解错了", "解释清楚，避免误会"], dim: "TF", val: [0, -1, 0, 1] },
+  { q: "你更喜欢的工作环境是？", opts: ["专业、高效、有竞争", "温暖、和谐、有归属感", "自由、开放、有创造力", "稳定、可预期、有秩序"], dim: "TF", val: [1, -1, 0, 0] },
+
+  // JP 维度
+  { q: "出门前，你的习惯是？", opts: ["提前规划好一切，按计划走", "差不多就行，随机应变", "大概想一下，细节临场决定", "不喜欢计划，走一步看一步"], dim: "JP", val: [1, 0, 0, -1] },
+  { q: "你的房间/桌面通常是？", opts: ["整洁有序，物品归位", "表面有点乱，其实有规律", "经常在变化，随心情", "只有我知道东西在哪"], dim: "JP", val: [1, 0, -0.5, -1] },
+  { q: "deadline 对你来说意味着？", opts: ["必须严格遵守的底线", "参考时间，可以灵活调整", "最好能提前完成", "有人催才有紧迫感"], dim: "JP", val: [1, 0, 0.5, -1] },
+  { q: "你喜欢的生活方式是？", opts: ["有计划、有目标、有节奏", "随心所欲、自由自在", "有方向但保持弹性", "相对固定，偶有惊喜"], dim: "JP", val: [1, -1, 0, 0] },
+  { q: "做一件事时，你更倾向于？", opts: ["先想清楚再动手", "边做边想，动态调整", "先动手试了再说", "根据实际情况决定"], dim: "JP", val: [1, 0, -1, 0] },
+  { q: "你对「今日事今日毕」的态度？", opts: ["必须做到，否则心里不舒服", "尽量，但不勉强", "不重要的事可以放一放", "顺其自然，不要给自己太大压力"], dim: "JP", val: [1, 0, -0.5, -1] },
+  { q: "当你订了一个严格计划却被打断时，你？", opts: ["焦虑，想办法补救", "调整计划，继续推进", "无所谓，改变就改变", "烦躁，但最后还是接受"], dim: "JP", val: [1, 0, -1, 0] },
+  { q: "你更享受？", opts: ["按计划完成目标的成就感", "突如其来的惊喜和冒险", "有条不紊推进的安心感", "没有压力、自由自在的状态"], dim: "JP", val: [1, -1, 0, -0.5] },
+  { q: "你的包里通常有什么？", opts: ["整齐分类，需要的都在", "基本用品，偶尔找不到东西", "经常带一堆，不知道有没有用", "很少带包，轻装上阵"], dim: "JP", val: [1, 0, 0, -1] },
+  { q: "你更倾向于？", opts: ["提前做好充分准备", "临场发挥，见招拆招", "边准备边调整", "准备太多反而紧张"], dim: "JP", val: [1, -0.5, 0, -1] },
+];
+
+// 16种人格详细数据
+const MBTI_DATA = {
+  "INTJ": {
+    name: "建筑师", role: "战略思想家",
+    desc: "你是一个理性而独立的思想者，拥有清晰的逻辑和长远的战略眼光。你喜欢构建系统，享受解决复杂问题的过程。独处是你的能量来源，你对知识和能力的追求近乎苛刻。你有自己的原则和标准，不轻易妥协。",
+    strengths: "战略思维能力强，善于制定长远计划并坚持执行。独立自主，不依赖他人。逻辑清晰，分析问题一针见血。对知识和技能有强烈的好奇心和持续学习动力。意志坚定，不易被外界干扰或动摇。",
+    strengthTags: ["战略家", "逻辑控", "独立自主", "完美主义", "高标准"],
+    relationships: "你尊重独立和能力的伴侣，不喜欢表面的浪漫，更倾向于深层次的思想交流。你倾向于用行动而非言语表达关心。对关系质量要求高，宁缺毋滥。",
+    career: "适合需要战略规划、系统分析和独立决策能力的领域。喜欢解决复杂问题，不喜欢重复性工作，需要足够的自主空间。",
+    careerTags: ["战略咨询", "金融分析", "科研工程", "法律", "IT架构"],
+    weakness: "对他人的情感需求可能过于忽视，显得冷漠。对自己的想法过于自信，可能低估他人的意见。社交互动对你来说常常是消耗而非充电。",
+    growth: "尝试主动参与社交活动，关注他人的感受而非仅关注逻辑。学会欣赏不同类型的思维方式，接纳不完美的现实。适当降低对自己的标准，容许自己和他人犯错。"
+  },
+  "INTP": {
+    name: "逻辑学家", role: "思想探险家",
+    desc: "你是一个充满好奇心和求知欲的思考者，对世界的运行规律有着深沉的兴趣。你喜欢在脑海中构建复杂的理论模型，享受纯粹的思维乐趣。你内向而独立，对社交没有强烈需求，但你的内心世界无比丰富。你对模糊和矛盾有很高的容忍度，善于发现事物背后的深层逻辑。",
+    strengths: "极强的逻辑思维和抽象分析能力。好奇心旺盛，学习能力出众。善于发现事物间的联系和规律。对复杂问题有耐心。独立思考，不盲从权威。",
+    strengthTags: ["思想家", "逻辑大师", "求知若渴", "深度分析", "创新思维"],
+    relationships: "你需要一个能接受你沉默、给你思考空间的人。你表达感情含蓄而内敛，但内心深情。你渴望被理解，尤其是智识层面的共鸣。表面冷淡，内心渴望有意义的连接。",
+    career: "适合需要深度思考、研究和理论构建的领域。不喜欢被时间表束缚，需要足够的自主空间。",
+    careerTags: ["科研学术", "计算机科学", "哲学", "数据分析", "设计"],
+    weakness: "容易陷入过度分析和思考，迟迟不能行动。容易忽略现实生活的细节和人际关系。对情感表达困难，可能让身边的人感到疏离。",
+    growth: "给自己设定思考的截止时间，强迫自己做出决策并采取行动。多关注现实生活的实践层面，主动维护重要的人际关系。学习表达自己的情感和想法，即使感觉不自然。"
+  },
+  "ENTJ": {
+    name: "指挥官", role: "战略领袖",
+    desc: "你是一个充满自信和能量的领导者，天生具有组织和指挥的能力。你思维敏捷、决策果断，喜欢掌控局面并推动目标达成。你不惧怕挑战，反而将其视为成长的机会。你对效率有极高的要求，讨厌拖沓和无效的努力。你的领导风格直接而有力，善于激励团队。",
+    strengths: "卓越的领导力和组织能力。决策果断，敢于承担风险。逻辑思维强，善于战略规划。沟通表达清晰有力。自我驱动力强，追求卓越。",
+    strengthTags: ["领袖气质", "决断力强", "高效率", "目标导向", "激励大师"],
+    relationships: "你欣赏有能力、有主见的伴侣。你直接坦诚，不喜欢拐弯抹角。你倾向于掌控局面，但在亲密关系中需要学会倾听和接纳对方的感受。",
+    career: "适合需要领导力、战略眼光和决策能力的领域。你是天生的管理者，喜欢挑战和竞争。",
+    careerTags: ["企业管理", "投资银行", "政治法律", "创业", "咨询"],
+    weakness: "可能显得过于强势和专制，不尊重他人的感受和意见。过于关注结果，忽略过程中的情感因素。对自己和他人要求过高，容易产生挫败感。",
+    growth: "练习倾听，不要总是主导对话。关注他人的感受而非仅关注目标。学习在必要时示弱，接受自己不是全知全能的事实。给自己和别人一些犯错的空间。"
+  },
+  "ENTP": {
+    name: "辩论家", role: "创意思维者",
+    desc: "你是一个充满能量和创意的头脑，喜欢挑战现状，探索新的可能性。你思维敏捷、口才出众，善于从多个角度看问题并找出漏洞。你享受智识上的辩论和碰撞，把每个想法都当成有趣的玩具。你对无聊的例行公事没有耐心，总是寻找更有趣的事情。",
+    strengths: "思维极度灵活，创造力丰富。善于发现问题的新角度。社交能力强，能和各种人打交道。适应变化的能力强。学习新事物的速度快。",
+    strengthTags: ["创新者", "社交达人", "点子王", "适应力强", "思维敏捷"],
+    relationships: "你需要一个能跟上你思维节奏、能和你辩论也能陪你玩的人。你喜欢有趣、新鲜的关系，需要伴侣能激发你的好奇心。情感表达上比较随性，不喜欢太过黏人的关系。",
+    career: "适合需要创新、跨界和沟通能力的领域。你讨厌重复，渴望新鲜感。",
+    careerTags: ["创业投资", "公关营销", "咨询策划", "法律", "媒体"],
+    weakness: "容易虎头蛇尾，创意多但执行少。喜欢辩论可能让身边的人感到疲惫。注意力容易分散，难以长时间专注于一件事。对规则和制度的耐心有限。",
+    growth: "选择一个想法坚持到底，把它从创意变成现实。学习在不破坏关系的前提下表达不同
